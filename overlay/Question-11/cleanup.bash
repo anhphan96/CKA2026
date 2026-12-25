@@ -15,12 +15,23 @@ kubectl delete ns calico-system calico-apiserver tigera-operator --ignore-not-fo
 kubectl get crd -o name | grep -E 'projectcalico.org|tigera.io' | xargs -r kubectl delete --ignore-not-found --timeout=120s
 if [[ "$MODE" == "flannel" ]]; then
   for N in $(kubectl get nodes -o jsonpath='{.items[*].metadata.name}'); do
-    CMD='rm -f /etc/cni/net.d/*calico* /etc/cni/net.d/*flannel*; for L in vxlan.calico tunl0 cni0 flannel.1; do ip link delete $L 2>/dev/null; done; iptables-save | grep -iv cali | iptables-restore; true'
+    CMD='rm -f /etc/cni/net.d/*calico* /etc/cni/net.d/*flannel*; rm -rf /var/lib/calico /var/run/calico /var/log/calico
+      for L in $(ip -o link show | awk -F": " "{print \$2}" | cut -d@ -f1 | grep -E "^(cali|vxlan\.calico|tunl0|cni0|flannel\.1)"); do ip link delete "$L" 2>/dev/null; done
+      ip route show | grep -E "^blackhole|proto (bird|80)" | while read -r R; do ip route del $R 2>/dev/null; done
+      for T in iptables iptables-legacy iptables-nft ip6tables ip6tables-legacy ip6tables-nft; do
+        command -v $T-save >/dev/null || continue
+        $T-save 2>/dev/null | grep -qi cali || continue
+        $T-save | grep -iv cali | $T-restore
+      done
+      true'
     if [[ "$N" == "$(hostname)" ]]; then bash -c "$CMD"; else $SSH -n "$N" "$CMD"; fi
   done
   kubectl apply -f $S/q11-flannel.yaml
   kubectl -n kube-flannel rollout status ds kube-flannel-ds --timeout=180s 2>/dev/null || \
     kubectl -n kube-flannel wait pod --all --for=condition=Ready --timeout=180s
+  # kube-proxy rewrites its rules (the Calico cleanup restored the tables)
+  kubectl -n kube-system rollout restart ds kube-proxy 2>/dev/null && \
+    kubectl -n kube-system rollout status ds kube-proxy --timeout=180s
   # Pods that got their IP from the removed CNI need a new one
   for NS in $(kubectl get ns -o jsonpath='{.items[*].metadata.name}'); do
     kubectl -n "$NS" get pod -o jsonpath='{range .items[?(@.spec.hostNetwork!=true)]}{.metadata.name}{"\n"}{end}' \
