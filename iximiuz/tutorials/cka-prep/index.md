@@ -1,7 +1,7 @@
 ---
 kind: tutorial
 
-title: 'CKA PREP - 17 hands-on labs (Kubernetes 1.37)'
+title: 'CKA 2026 - 17 hands-on labs (Kubernetes 1.37)'
 
 description: |
   17 bài thực hành CKA theo playlist CKA-PREP, mỗi lần một câu, có chấm điểm
