@@ -1,0 +1,2 @@
+The lab creates the Service nginx-service (next to nginx-static). nginx.conf is mounted with subPath,
+so after changing the ConfigMap restart the Deployment: kubectl -n nginx-static rollout restart deploy nginx-static

@@ -1,0 +1,120 @@
+#!/bin/bash
+# cka - one-question-at-a-time exam session for the CKA-PREP labs
+#
+# The questions and lab setups come from the original repo (CameronMetcalfe22/CKA-PREP, cloned at the
+# commit pinned in upstream.txt). This repo adds validators, cleanups and environment adjustments
+# in overlay/Question-N/.
+#
+#   cka goto N           clean up the current question, then set up question N
+#   cka next             same as: cka goto <current+1>
+#   cka current          print the number of the question that is set up now
+#   cka check N          grade question N; records the result for the tutorial
+#   cka cleanup N        clean up question N
+#   cka question N       print the question text (+ notes for this environment)
+#   cka solution N       print the solution notes
+#   cka status           show the current question and which questions passed
+set -uo pipefail
+
+BASE_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+OVERLAY="$BASE_DIR/overlay"
+UPSTREAM_DIR="${CKA_UPSTREAM_DIR:-/root/CKA-PREP}"
+STATE_DIR=/root/.cka-prep
+LAST=17
+mkdir -p "$STATE_DIR"
+
+[[ $EUID -eq 0 ]] || { echo "cka: run as root (sudo -i)" >&2; exit 1; }
+
+upstream() {
+  if [[ ! -d "$UPSTREAM_DIR/Question-1" ]]; then
+    read -r URL REF < "$BASE_DIR/upstream.txt"
+    git clone -q "$URL" "$UPSTREAM_DIR" && git -C "$UPSTREAM_DIR" checkout -q "$REF" || {
+      echo "cka: cannot clone $URL" >&2; exit 1; }
+  fi
+}
+need_n() { [[ "${1:-}" =~ ^[0-9]+$ ]] && (( $1 >= 1 && $1 <= LAST )) || { echo "usage: cka $CMD <1-$LAST>" >&2; exit 1; }; }
+qfile() { ls "$UPSTREAM_DIR/Question-$1"/Question*.bash 2>/dev/null | sed -n 1p; }
+run_setup() {                      # overlay setup.bash, else the upstream LabSetUp.bash
+  local n=$1
+  if [[ -f "$OVERLAY/Question-$n/setup.bash" ]]; then
+    UPSTREAM_DIR="$UPSTREAM_DIR" bash "$OVERLAY/Question-$n/setup.bash"
+  else
+    (cd /root && bash "$UPSTREAM_DIR/Question-$n/LabSetUp.bash")
+  fi
+}
+run_cleanup() { bash "$OVERLAY/Question-$1/cleanup.bash"; }
+
+CMD="${1:-help}"; shift || true
+case "$CMD" in
+  goto)
+    need_n "${1:-}"; upstream
+    CUR=$(cat "$STATE_DIR/current" 2>/dev/null || true)
+    rm -f "$STATE_DIR/current"
+    if [[ -n "$CUR" ]]; then
+      echo "==> Cleaning up Question $CUR"
+      timeout 900 "$0" _cleanup "$CUR" > "$STATE_DIR/cleanup-$CUR.log" 2>&1
+      echo "    cleanup rc=$? (log: $STATE_DIR/cleanup-$CUR.log)"
+    fi
+    echo "==> Setting up Question $1"
+    rm -f "$STATE_DIR/passed-$1" "$STATE_DIR/check-$1.log"
+    timeout 900 "$0" _setup "$1" > "$STATE_DIR/setup-$1.log" 2>&1; rc=$?
+    echo $rc > "$STATE_DIR/setup-$1.rc"
+    echo "$1" > "$STATE_DIR/current"
+    echo "    setup rc=$rc (log: $STATE_DIR/setup-$1.log)"
+    exit $rc
+    ;;
+  next)
+    CUR=$(cat "$STATE_DIR/current" 2>/dev/null || echo 0)
+    if (( CUR >= LAST )); then
+      echo "==> Question $CUR was the last one: cleaning up"
+      run_cleanup "$CUR" > "$STATE_DIR/cleanup-$CUR.log" 2>&1
+      rm -f "$STATE_DIR/current"; echo "All done."; exit 0
+    fi
+    exec "$0" goto $((CUR + 1))
+    ;;
+  _setup) run_setup "$1" ;;
+  _cleanup) run_cleanup "$1" ;;
+  current) cat "$STATE_DIR/current" 2>/dev/null || echo "none" ;;
+  check)
+    need_n "${1:-}"
+    CUR=$(cat "$STATE_DIR/current" 2>/dev/null || true)
+    [[ -n "$CUR" && "$CUR" != "$1" ]] && echo "NOTE: the environment is set up for Question $CUR, not $1 (cka goto $1)"
+    bash "$OVERLAY/Question-$1/validate.bash" 2>&1 | tee "$STATE_DIR/check-$1.log"
+    rc=${PIPESTATUS[0]}
+    if [[ $rc -eq 0 ]]; then date +%T > "$STATE_DIR/passed-$1"; else rm -f "$STATE_DIR/passed-$1"; fi
+    exit $rc
+    ;;
+  cleanup)
+    need_n "${1:-}"; run_cleanup "$1"; rc=$?
+    [[ "$(cat "$STATE_DIR/current" 2>/dev/null)" == "$1" ]] && rm -f "$STATE_DIR/current"
+    exit $rc
+    ;;
+  setup)
+    need_n "${1:-}"; upstream
+    rm -f "$STATE_DIR/passed-$1"
+    run_cleanup "$1" >/dev/null 2>&1
+    run_setup "$1"; rc=$?; echo $rc > "$STATE_DIR/setup-$1.rc"; exit $rc
+    ;;
+  question)
+    need_n "${1:-}"; upstream
+    grep -v '^#!/bin/bash' "$(qfile "$1")" | sed 's/^# \{0,1\}//'
+    if [[ -f "$OVERLAY/Question-$1/note.txt" ]]; then
+      echo; echo "---- Notes for this environment ----"; cat "$OVERLAY/Question-$1/note.txt"
+    fi
+    ;;
+  solution)
+    need_n "${1:-}"; upstream
+    cat "$UPSTREAM_DIR/Question-$1/SolutionNotes.bash"
+    if [[ -f "$OVERLAY/Question-$1/note.txt" ]]; then
+      echo; echo "# ---- Notes for this environment ----"; sed 's/^/# /' "$OVERLAY/Question-$1/note.txt"
+    fi
+    ;;
+  status)
+    echo "Current question: $(cat "$STATE_DIR/current" 2>/dev/null || echo none)"
+    for n in $(seq 1 $LAST); do
+      s="-"; [[ -f "$STATE_DIR/passed-$n" ]] && s="PASSED"
+      r=$(cat "$STATE_DIR/setup-$n.rc" 2>/dev/null || echo "?")
+      printf 'Q%-3s setup_rc=%-2s %s\n' "$n" "$r" "$s"
+    done
+    ;;
+  *) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

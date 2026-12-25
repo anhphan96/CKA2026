@@ -1,0 +1,2 @@
+No ingress controller is installed in this cluster: check the Service with
+curl <NODE_IP>:<NODE_PORT>/echo (any node IP works for a NodePort Service).

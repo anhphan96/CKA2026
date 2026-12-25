@@ -1,0 +1,4 @@
+cri-dockerd needs Docker. On iximiuz do this question on dev-machine (ssh dev-machine), where Docker is
+installed; the package is at ~/cri-dockerd.deb (/root/cri-dockerd.deb) on that machine.
+On Killercoda the lab uses the worker node instead.
+The checker reads the current kernel values (sysctl -w is enough; a file in /etc/sysctl.d makes them permanent).

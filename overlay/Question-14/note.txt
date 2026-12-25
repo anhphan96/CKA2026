@@ -1,0 +1,2 @@
+In this kubeadm cluster etcd runs as a static Pod on the controlplane and listens for clients on
+127.0.0.1:2379. Check: crictl ps -a | grep kube-apiserver; crictl logs <id>.

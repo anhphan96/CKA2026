@@ -1,0 +1,3 @@
+This cluster has two worker nodes (node-01, node-02 on iximiuz). Size the requests from the
+allocatable resources of one worker: kubectl describe node <worker>. The checker verifies that
+init and main containers use identical requests/limits and that all 3 Pods become Ready.

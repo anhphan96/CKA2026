@@ -1,0 +1,5 @@
+Only Calico supports NetworkPolicies, so Calico is the answer.
+On iximiuz the lab removes the existing flannel first: the cluster has no working CNI until you install one.
+tigera-operator.yaml only installs the operator; to get a running CNI also create the Installation, e.g.
+  kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.2/manifests/custom-resources.yaml
+The checker waits until calico-node runs on every node and a test Pod starts.

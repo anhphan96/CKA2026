@@ -1,0 +1,2 @@
+nginx-class is a mock GatewayClass (no controller runs), so the Gateway will not become
+Programmed. Only the Gateway and HTTPRoute objects are checked.

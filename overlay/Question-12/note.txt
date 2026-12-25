@@ -1,0 +1,2 @@
+The PV is Released and still has the old claimRef: remove it (kubectl edit pv mariadb-pv)
+so the new PVC can bind. The PV has an empty storageClassName, so the PVC needs storageClassName: "".

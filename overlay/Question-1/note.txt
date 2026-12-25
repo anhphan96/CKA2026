@@ -1,0 +1,2 @@
+helm is preinstalled. The Helm repo must be named argocd, so the chart is argocd/argo-cd
+(the upstream solution notes write argo/argo-cd, which only works if the repo is named argo).

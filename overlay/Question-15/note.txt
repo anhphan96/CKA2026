@@ -1,0 +1,1 @@
+node01 in the question is the first worker node of this cluster: node-01 on iximiuz.

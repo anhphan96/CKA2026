@@ -1,0 +1,2 @@
+The question says "WaitForFirstCustomer": the valid value is WaitForFirstConsumer.
+The lab installs the local-path provisioner and makes local-path the default StorageClass first.
