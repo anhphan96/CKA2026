@@ -703,9 +703,9 @@ tasks:
       cka next
 ---
 
-Bộ 17 bài thực hành CKA dựa trên repo [CameronMetcalfe22/CKA-PREP](https://github.com/CameronMetcalfe22/CKA-PREP) và playlist video đi kèm. Phần chấm điểm, dọn môi trường và điều chỉnh cho playground nằm ở [github.com/anhphan96/CKA2026](https://github.com/anhphan96/CKA2026).
+Bộ 17 bài thực hành CKA. Đề, lab setup và video thuộc về [CameronMetcalfe22/CKA-PREP](https://github.com/CameronMetcalfe22/CKA-PREP), dùng với sự đồng ý của tác giả. Phần chấm điểm, dọn môi trường và điều chỉnh cho playground nằm ở [github.com/anhphan96/CKA2026](https://github.com/anhphan96/CKA2026).
 
-Trang này chỉ tóm tắt từng câu. Đề gốc đầy đủ được tải từ repo gốc lúc playground khởi động; xem bằng `cka question N`.
+Đề giữ nguyên văn tiếng Anh như repo gốc. Có thể in lại trong terminal bằng `cka question N`.
 
 - `cplane-01`: control plane, nơi làm bài (đăng nhập `root`)
 - `node-01`, `node-02`: worker
@@ -740,11 +740,21 @@ kind: warning
 - **Question 14** làm hỏng kube-apiserver; `kubectl` không dùng được cho tới khi bạn sửa xong.
 ::
 
-## Question 1: ArgoCD với Helm
+## Question 1: ArgoCD
 
-Thêm Helm repo của Argo CD dưới tên `argocd`, rồi render (template) chart **7.7.3** với release `argocd` cho namespace `argocd`, không kèm CRD. Lưu manifest vào `/root/argo-helm.yaml`.
+**Task**
 
-Đề đầy đủ: chạy `cka question 1` trên `cplane-01`. Video: [https://youtu.be/8GzJ-x9ffE0](https://youtu.be/8GzJ-x9ffE0)
+Install Argo CD in a kubernetes cluster using helm while ensuring the CRDs are not installed (as they are pre installed)
+
+1. Add the official Argo CD Helm repository with the name `argocd` (`https://argoproj.github.io/argo-helm`)
+
+2. Generate a Helm template using the release name `argocd` from the Argo CD chart version `7.7.3` for the `argocd` namespace
+
+3. Ensure that CRDs are not installed by configuring the chart accordingly
+
+4. Save the generated YAML manifest to `/root/argo-helm.yaml`
+
+Video: [https://youtu.be/8GzJ-x9ffE0](https://youtu.be/8GzJ-x9ffE0)
 
 ::simple-task
 ---
@@ -780,9 +790,19 @@ Chạy `cka solution 1` trên `cplane-01` để xem lời giải (kèm ghi chú 
 
 ## Question 2: Sidecar
 
-Thêm container `sidecar` (image `busybox:stable`) vào Deployment `wordpress`. Sidecar đọc file `wordpress.log` qua một volume dùng chung gắn ở `/var/log`.
+**Task**
 
-Đề đầy đủ: chạy `cka question 2` trên `cplane-01`. Video: [https://youtu.be/2diUcaV5TXw](https://youtu.be/2diUcaV5TXw)
+Update the existing `wordpress` deployment adding a sidecar container named `sidecar` using the `busybox:stable` image to the existing pod
+
+The new sidecar container has to run the following command
+
+```bash
+/bin/sh -c tail -f /var/log/wordpress.log
+```
+
+Use a volume mounted at `/var/log` to make the log file `wordpress.log` available to the co-located container
+
+Video: [https://youtu.be/2diUcaV5TXw](https://youtu.be/2diUcaV5TXw)
 
 ::simple-task
 ---
@@ -818,9 +838,19 @@ Chạy `cka solution 2` trên `cplane-01` để xem lời giải (kèm ghi chú 
 
 ## Question 3: Gateway API
 
-Chuyển Ingress `web` (namespace `web-app`) sang Gateway API: tạo Gateway `web-gateway` và HTTPRoute `web-route` cho host `gateway.web.k8s.local`, giữ nguyên TLS và luật định tuyến.
+You have an existing web application deployed in a Kubernetes cluster using an Ingress resource named `web`.
 
-Đề đầy đủ: chạy `cka question 3` trên `cplane-01`. Video: [https://youtu.be/W-Rt_U8any4](https://youtu.be/W-Rt_U8any4)
+You must migrate the existing Ingress configuration to the new Kubernetes Gateway API, maintaining the existing HTTPS access configuration
+
+**Task**
+
+1. Create a Gateway Resource named `web-gateway` with hostname `gateway.web.k8s.local` that maintains the exisiting TLS and listener configuration from the existing Ingress resource named `web`
+
+2. Create a HTTPRoute resource named `web-route` with hostname `gateway.web.k8s.local` that maintains the existing routing rules from the current Ingress resource named `web`.
+
+Note: A GatewayClass named `nginx-class` is already installed in the cluster
+
+Video: [https://youtu.be/W-Rt_U8any4](https://youtu.be/W-Rt_U8any4)
 
 ::simple-task
 ---
@@ -854,11 +884,27 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 Chạy `cka solution 3` trên `cplane-01` để xem lời giải (kèm ghi chú cho môi trường này).
 ::
 
-## Question 4: Resources
+## Question 4: Pod Resources
 
-Hạ Deployment `wordpress` về **0** replica, đặt requests/limits chia đều tài nguyên node cho **3** Pod (init container và container chính giống hệt nhau), rồi tăng lại **3** replica.
+You are managing a WordPress application running in a Kubernetes cluster
 
-Đề đầy đủ: chạy `cka question 4` trên `cplane-01`. Video: [https://youtu.be/Hkl9XgMKxic](https://youtu.be/Hkl9XgMKxic)
+Your task is to adjust the Pod resource requests and limits to ensure stable operation
+
+**Task**
+
+1. Scale down the `wordpress` deployment to 0 replicas
+
+2. Edit the deployment and divide the node resource evenly across all 3 pods
+
+3. Assign fair and equal CPU and memory to each Pod
+
+4. Add sufficient overhead to avoid node instability
+
+Ensure both the init containers and the main containers use exactly the same resource requests and limits
+
+After making the changes scale the deployment back to 3 replicas
+
+Video: [https://youtu.be/Hkl9XgMKxic](https://youtu.be/Hkl9XgMKxic)
 
 ::simple-task
 ---
@@ -894,9 +940,17 @@ Chạy `cka solution 4` trên `cplane-01` để xem lời giải (kèm ghi chú 
 
 ## Question 5: StorageClass
 
-Tạo StorageClass `local-storage` (provisioner `rancher.io/local-path`, binding chờ consumer), sau đó biến nó thành StorageClass mặc định **duy nhất**. Không sửa Deployment hay PVC có sẵn.
+**Task**
 
-Đề đầy đủ: chạy `cka question 5` trên `cplane-01`. Video: [https://youtu.be/WmbIrlbqjPw](https://youtu.be/WmbIrlbqjPw)
+1. Create a new StorageClass named `local-storage` with the provisioner `rancher.io/local-path`. Set the VolumeBindingMode to `WaitForFirstCustomer`. Do not make the SC default
+
+2. Patch the StorageClass to make it the default StorageClass
+
+3. Ensure `local-storage` is the only default class
+
+Do not modify any existing Deployments or PersistentVolumeClaims
+
+Video: [https://youtu.be/WmbIrlbqjPw](https://youtu.be/WmbIrlbqjPw)
 
 ::simple-task
 ---
@@ -932,9 +986,17 @@ Chạy `cka solution 5` trên `cplane-01` để xem lời giải (kèm ghi chú 
 
 ## Question 6: PriorityClass
 
-Tạo PriorityClass `high-priority` có value nhỏ hơn đúng **1** so với PriorityClass do người dùng tạo có value lớn nhất, rồi cho Deployment `busybox-logger` (namespace `priority`) dùng nó.
+You're working in a kubernetes cluster with an existing deployment named `busybox-logger` running in the `priority` namespace.
 
-Đề đầy đủ: chạy `cka question 6` trên `cplane-01`. Video: [https://youtu.be/wiL_M9qbPX4](https://youtu.be/wiL_M9qbPX4)
+The cluster already has at least one user defined Priority Class
+
+**Task**
+
+1. Create a new Priority Class named `high-priority` for user workloads. The value of this class should be exactly one less than the highest existing user-defined priority class
+
+2. Patch the existing deployment `busybox-logger` in the `priority` namespace to use the newly created `high-priority` class
+
+Video: [https://youtu.be/wiL_M9qbPX4](https://youtu.be/wiL_M9qbPX4)
 
 ::simple-task
 ---
@@ -970,9 +1032,23 @@ Chạy `cka solution 6` trên `cplane-01` để xem lời giải (kèm ghi chú 
 
 ## Question 7: Ingress
 
-Expose Deployment trong namespace `echo-sound` bằng Service NodePort `echo-service` cổng **8080**, rồi tạo Ingress `echo` cho `http://example.org/echo`.
+**Task**
 
-Đề đầy đủ: chạy `cka question 7` trên `cplane-01`. Video: [https://youtu.be/mtORnV8AlI4](https://youtu.be/mtORnV8AlI4)
+1. Expose the existing deployment with a service called `echo-service` using Service Port 8080 type=`NodePort`
+
+2. Create a new ingress resource named `echo` in the `echo-sound` namespace for `http://example.org/echo`
+
+3. The availability of the Service `echo-service` can be checked using the following command
+
+```bash
+curl NODEIP:NODEPORT/echo
+```
+
+In the exam it may give you a command like curl -o /dev/null -s -w "%{http_code}\n" `http://example.org/echo`
+
+This requires an ingress controller, to get this to work ensure your `/etc/hosts` file has an entry for your NodeIP pointing to `example.org`
+
+Video: [https://youtu.be/mtORnV8AlI4](https://youtu.be/mtORnV8AlI4)
 
 ::simple-task
 ---
@@ -1008,9 +1084,15 @@ Chạy `cka solution 7` trên `cplane-01` để xem lời giải (kèm ghi chú 
 
 ## Question 8: CRDs
 
-Ghi danh sách CRD của cert-manager vào `/root/resources.yaml`, và tài liệu của trường `spec.subject` trong resource Certificate vào `/root/subject.yaml`.
+**Task**
 
-Đề đầy đủ: chạy `cka question 8` trên `cplane-01`. Video: [https://youtu.be/mKvkcjoYzOc](https://youtu.be/mKvkcjoYzOc)
+1. Create a list of all `cert-manager` [CRDs] and save it to `/root/resources.yaml`
+
+2. Using kubectl extract the documentation for the subject specification field of the Certifciate Custom Resource and save it to `/root/subject.yaml`
+
+You may use any output format that kubectl supports
+
+Video: [https://youtu.be/mKvkcjoYzOc](https://youtu.be/mKvkcjoYzOc)
 
 ::simple-task
 ---
@@ -1046,9 +1128,17 @@ Chạy `cka solution 8` trên `cplane-01` để xem lời giải (kèm ghi chú 
 
 ## Question 9: NetworkPolicy
 
-Trong `/root/network-policies` có vài NetworkPolicy. Chọn và apply policy cho phép frontend nói chuyện với backend mà ít quyền nhất.
+There are two deployments, Frontend and Backend
 
-Đề đầy đủ: chạy `cka question 9` trên `cplane-01`. Video: [https://youtu.be/EIjpWA0AGG4](https://youtu.be/EIjpWA0AGG4)
+Frontend is in the `frontend` namespace, Backend is in the `backend` namespace
+
+**Task**
+
+Look at the Network Policy YAML files in `/root/network-policies`
+
+Decide which of the policies provides the functionality to allow interaction between the `frontend` and the `backend` deployments in the least permissive way and deploy that yaml
+
+Video: [https://youtu.be/EIjpWA0AGG4](https://youtu.be/EIjpWA0AGG4)
 
 ::simple-task
 ---
@@ -1084,9 +1174,19 @@ Chạy `cka solution 9` trên `cplane-01` để xem lời giải (kèm ghi chú 
 
 ## Question 10: HPA
 
-Tạo HPA `apache-server` trong namespace `autoscale` cho Deployment `apache-deployment`: CPU mục tiêu **50%**, từ **1** tới **4** Pod, cửa sổ ổn định khi scale down **30** giây.
+Create a new HorizontalPodAutoScaler(HPA) named `apache-server` in the `autoscale` namespace
 
-Đề đầy đủ: chạy `cka question 10` trên `cplane-01`. Video: [https://youtu.be/X0ISIy9Bd7U](https://youtu.be/X0ISIy9Bd7U)
+**Task**
+
+1. The HPA must target the existing deployment called `apache-deployment` in the `autoscale` namespace
+
+2. Set the HPA to target for 50% CPU usage per Pod
+
+3. Configure the HPA to have a minimum of 1 pod and a maximum of 4 pods
+
+4. Set the downscale stabilization window to 30 seconds
+
+Video: [https://youtu.be/X0ISIy9Bd7U](https://youtu.be/X0ISIy9Bd7U)
 
 ::simple-task
 ---
@@ -1122,11 +1222,30 @@ Chạy `cka solution 10` trên `cplane-01` để xem lời giải (kèm ghi chú
 
 ## Question 11: CNI
 
-Cluster đang không có CNI. Cài một CNI từ manifest (Calico v3.28.2 qua `tigera-operator`, hoặc Flannel v0.26.1) sao cho Pod liên lạc được với nhau và hỗ trợ NetworkPolicy.
+Install and configure a CNI of your choice tht meets the specified requirements,
 
-> Trên playground này cluster dùng flannel; lab sẽ gỡ flannel trước khi dựng câu. Khi chuyển câu, flannel được cài lại.
+Choose one of the following:
 
-Đề đầy đủ: chạy `cka question 11` trên `cplane-01`. Video: [https://youtu.be/SV3V5VwR2sk](https://youtu.be/SV3V5VwR2sk)
+Flannel (v0.26.1) using the manifest `kube-flannel.yml` (https://github.com/flannel-io/flannel/releases/download/v0.26.1/kube-flannel.yml) or
+
+Calico (v3.28.2) using the manifest `tigera-operator.yaml` (https://raw.githubusercontent.com/projectcalico/calico/v3.28.2/manifests/tigera-operator.yaml)
+
+The CNI you choose must
+
+1. Let pods communicate with each other
+
+2. Support network policy enforcement
+
+3. Install from manifest
+
+::remark-box
+---
+kind: info
+---
+Trên playground này cluster dùng flannel; lab sẽ gỡ flannel trước khi dựng câu. Khi chuyển câu, flannel được cài lại.
+::
+
+Video: [https://youtu.be/SV3V5VwR2sk](https://youtu.be/SV3V5VwR2sk)
 
 ::simple-task
 ---
@@ -1160,11 +1279,27 @@ Nhập `NEXT` (chấm rồi chuyển câu) hoặc `SKIP` (bỏ qua). Môi trư�
 Chạy `cka solution 11` trên `cplane-01` để xem lời giải (kèm ghi chú cho môi trường này).
 ::
 
-## Question 12: PV / PVC
+## Question 12: PersistentVolume
 
-Deployment MariaDB trong namespace `mariadb` bị xóa. Tạo PVC `mariadb` (`ReadWriteOnce`, **250Mi**) dùng lại PV có sẵn, sửa `~/mariadb-deploy.yaml` cho dùng PVC đó rồi apply.
+A user accidentally deleted the MariaDB Deployment in the `mariadb` namespace. The deployment was configured with persistent storage. Your responsibility is to re-establish the deployment while ensuring data is preserved by reusing the available PersistentVolume
 
-Đề đầy đủ: chạy `cka question 12` trên `cplane-01`. Video: [https://youtu.be/0h2Dik_OTvw](https://youtu.be/0h2Dik_OTvw)
+**Task**
+
+A PersistentVolume already exists and is retained for reuse. Only one PV exists
+
+Create a Persistent Volume Claim (PVC) named `mariadb` in the `mariadb` namespace with the spec
+
+Access Mode = `ReadWriteOnce`
+
+Storage = `250Mi`
+
+Edit the MariaDb Deployment file located at `~/mariadb-deploy.yaml` to use the PVC created in the previous step
+
+Apply the updated Deployment file to the cluster
+
+Ensure the MariaDB Deployment is running and Stable
+
+Video: [https://youtu.be/0h2Dik_OTvw](https://youtu.be/0h2Dik_OTvw)
 
 ::simple-task
 ---
@@ -1200,11 +1335,32 @@ Chạy `cka solution 12` trên `cplane-01` để xem lời giải (kèm ghi chú
 
 ## Question 13: cri-dockerd
 
-Cài gói `cri-dockerd.deb` bằng `dpkg`, bật và chạy service `cri-docker`, đặt bốn tham số sysctl mà đề yêu cầu.
+**Task**
 
-> Làm trên máy `dev-machine` (`ssh dev-machine`); gói nằm ở `/root/cri-dockerd.deb` trên máy đó.
+Set up cri-dockerd
 
-Đề đầy đủ: chạy `cka question 13` trên `cplane-01`. Video: [https://youtu.be/u3kUI9lFPWE](https://youtu.be/u3kUI9lFPWE)
+Install the debian package `~/cri-dockerd.deb` using `dpkg`
+
+Enable and start the `cri-docker` service
+
+Configure these parameters:
+
+1. Set `net.bridge.bridge-nf-call-iptables` to 1
+
+2. Set `net.ipv6.conf.all.forwarding` to 1
+
+3. Set `net.ipv4.ip_forward` to 1
+
+4. Set `net.netfilter.nf_conntrack_max` to `131072`
+
+::remark-box
+---
+kind: info
+---
+Làm trên máy `dev-machine` (`ssh dev-machine`); gói nằm ở `/root/cri-dockerd.deb` trên máy đó.
+::
+
+Video: [https://youtu.be/u3kUI9lFPWE](https://youtu.be/u3kUI9lFPWE)
 
 ::simple-task
 ---
@@ -1240,9 +1396,15 @@ Chạy `cka solution 13` trên `cplane-01` để xem lời giải (kèm ghi chú
 
 ## Question 14: kube-apiserver
 
-kube-apiserver trên control plane không lên được sau một lần chuyển etcd. Tìm lỗi cấu hình và sửa để cluster hoạt động lại.
+After a cluster migration, the controlplane `kube-apiserver` is not coming up
 
-Đề đầy đủ: chạy `cka question 14` trên `cplane-01`. Video: [https://youtu.be/p1vNc1GacpI](https://youtu.be/p1vNc1GacpI)
+Before the migration, the etcd was external and in HA, after migration the kube-api server was pointing to etcd peer port `2380`
+
+**Task**
+
+Fix it
+
+Video: [https://youtu.be/p1vNc1GacpI](https://youtu.be/p1vNc1GacpI)
 
 ::simple-task
 ---
@@ -1278,11 +1440,20 @@ Chạy `cka solution 14` trên `cplane-01` để xem lời giải (kèm ghi chú
 
 ## Question 15: Taints & Tolerations
 
-Taint một worker với `PERMISSION=granted:NoSchedule`, rồi chạy một Pod có toleration phù hợp trên chính worker đó.
+**Task**
 
-> Worker được dùng là `node-01` (đề gốc gọi là `node01`).
+1. Add a taint to `node01` so tht no normal pods can be scheduled in this node. `key=PERMISSION`, `value=granted`, `Type=NoSchedule`
 
-Đề đầy đủ: chạy `cka question 15` trên `cplane-01`. Video: [https://youtu.be/-rs3AoAVyXE](https://youtu.be/-rs3AoAVyXE)
+2. Schedule a Pod on `node01` adding the correct toleration to the spec so it can be deployed
+
+::remark-box
+---
+kind: info
+---
+Worker được dùng là `node-01` (đề gốc gọi là `node01`).
+::
+
+Video: [https://youtu.be/-rs3AoAVyXE](https://youtu.be/-rs3AoAVyXE)
 
 ::simple-task
 ---
@@ -1318,9 +1489,17 @@ Chạy `cka solution 15` trên `cplane-01` để xem lời giải (kèm ghi chú
 
 ## Question 16: NodePort
 
-Cho Deployment `nodeport-deployment` (namespace `relative`) khai báo cổng **80** tên `http`, rồi tạo Service `nodeport-service` kiểu NodePort cổng **80**, nodePort **30080**.
+There is a deployment named `nodeport-deployment` in the `relative` namespace
 
-Đề đầy đủ: chạy `cka question 16` trên `cplane-01`. Video: [https://youtu.be/t1FxX3PmYDQ](https://youtu.be/t1FxX3PmYDQ)
+**Task**
+
+1. Configure the deployment so it can be exposed on port `80`, `name=http`, protocol TCP
+
+2. Create a new Service named `nodeport-service` exposing the container port `80`, protocol TCP, Node Port `30080`
+
+3. Configure the new Service to also expose the individual pods using NodePort
+
+Video: [https://youtu.be/t1FxX3PmYDQ](https://youtu.be/t1FxX3PmYDQ)
 
 ::simple-task
 ---
@@ -1356,9 +1535,24 @@ Chạy `cka solution 16` trên `cplane-01` để xem lời giải (kèm ghi chú
 
 ## Question 17: TLS
 
-Sửa ConfigMap của nginx trong namespace `nginx-static` để chỉ còn **TLSv1.3**, thêm IP của Service `nginx-service` vào `/etc/hosts` với tên `ckaquestion.k8s.local`, rồi kiểm tra bằng curl.
+There is an existing deployment in the `nginx-static` namespace. The deployment contains a ConfigMap that supports `TLSv1.2` and `TLSv1.3` as well as a Secret for TLS.
 
-Đề đầy đủ: chạy `cka question 17` trên `cplane-01`. Video: [https://youtu.be/-6QTAhprvTo](https://youtu.be/-6QTAhprvTo)
+There is a service called `nginx-service` in the `nginx-static` namespace that is currently exposing the deployment.
+
+**Task**
+
+1. Configure the ConfigMap to only support `TLSv1.3`
+
+2. Add the IP address of the service in `/etc/hosts` and name it `ckaquestion.k8s.local`
+
+3. Verify everything is working using the following commands
+
+```bash
+curl -vk --tls-max 1.2 https://ckaquestion.k8s.local # should fail
+curl -vk --tlsv1.3 https://ckaquestion.k8s.local # should work
+```
+
+Video: [https://youtu.be/-6QTAhprvTo](https://youtu.be/-6QTAhprvTo)
 
 ::simple-task
 ---

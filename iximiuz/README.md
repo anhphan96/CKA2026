@@ -3,7 +3,7 @@
 `tutorials/cka-prep/index.md` là tutorial chạy trên playground `k8s-omni`
 (`cplane-01`, `node-01`, `node-02`, `dev-machine`).
 
-Trang tutorial chỉ có phần tóm tắt từng câu và link video. Đề đầy đủ xem bằng `cka question N`.
+Trang tutorial có nguyên văn đề (dùng với sự đồng ý của tác giả CameronMetcalfe22/CKA-PREP) và link video. Đề cũng in được bằng `cka question N`.
 
 ## Đăng lần đầu
 
