@@ -15,8 +15,8 @@ tagz:
   - kubeadm
   - certification
 
-createdAt: 2026-12-25
-updatedAt: 2026-12-25
+createdAt: 2026-12-26
+updatedAt: 2026-12-26
 
 playground:
   name: k8s-omni
@@ -1357,7 +1357,7 @@ Configure these parameters:
 ---
 kind: info
 ---
-Làm trên máy `dev-machine` (`ssh dev-machine`); gói nằm ở `/root/cri-dockerd.deb` trên máy đó.
+Làm bài trên máy `dev-machine` (`ssh dev-machine`); gói nằm ở `/root/cri-dockerd.deb` trên máy đó. Chấm bằng `cka check 13` trên `cplane-01`: bộ chấm tự ssh sang `dev-machine` để kiểm tra.
 ::
 
 Video: [https://youtu.be/u3kUI9lFPWE](https://youtu.be/u3kUI9lFPWE)

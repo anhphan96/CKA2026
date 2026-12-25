@@ -4,7 +4,7 @@ check() {
   local description="$1"; shift
   TOTAL=$((TOTAL + 1))
   if "$@" >/dev/null 2>&1; then echo "  PASS: $description"; PASS=$((PASS + 1))
-  else echo "  FAIL: $description"; FAIL=$((FAIL + 1)); fi
+  else echo "  FAIL: $description"; FAIL=$((FAIL + 1)); return 1; fi
 }
 header() { echo "======================================"; echo " Validating Question $1"; echo "======================================"; }
 footer() {
