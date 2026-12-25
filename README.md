@@ -1,4 +1,4 @@
-# CKA-PREP-iximiuz
+# CKA2026 (CKA-PREP on iximiuz)
 
 Chấm điểm tự động, dọn môi trường và chế độ "mỗi lần một câu" cho bộ lab
 [CameronMetcalfe22/CKA-PREP](https://github.com/CameronMetcalfe22/CKA-PREP) (17 câu, kèm playlist video).
@@ -21,8 +21,8 @@ Repo này **không chứa đề gốc**. Đề, lab setup và lời giải đư�
 Chạy với quyền root trên control plane (cần `git`, `kubectl`, `helm`):
 
 ```bash
-git clone https://github.com/anhphan96/CKA-PREP-iximiuz.git ~/CKA-PREP-iximiuz
-ln -sf ~/CKA-PREP-iximiuz/scripts/cka /usr/local/bin/cka
+git clone https://github.com/anhphan96/CKA2026.git ~/CKA2026
+ln -sf ~/CKA2026/scripts/cka /usr/local/bin/cka
 
 cka goto 1        # dựng câu 1 (lần đầu sẽ clone repo gốc vào /root/CKA-PREP)
 cka question 1    # đọc đề

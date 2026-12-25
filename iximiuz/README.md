@@ -12,8 +12,8 @@ curl -sf https://labs.iximiuz.com/cli/install.sh | sh
 export PATH=$PATH:$HOME/.iximiuz/labctl/bin
 labctl auth login
 
-git clone https://github.com/anhphan96/CKA-PREP-iximiuz.git ~/CKA-PREP-iximiuz
-cd ~/CKA-PREP-iximiuz/iximiuz/tutorials/cka-prep
+git clone https://github.com/anhphan96/CKA2026.git ~/CKA2026
+cd ~/CKA2026/iximiuz/tutorials/cka-prep
 labctl content create tutorial cka-prep-k8s-1-37      # in ra tên có hậu tố, ví dụ cka-prep-k8s-1-37-xxxxxxxx
 labctl content push tutorial <tên-vừa-in> --dir . --file index.md --force
 ```
@@ -21,7 +21,7 @@ labctl content push tutorial <tên-vừa-in> --dir . --file index.md --force
 ## Cập nhật
 
 ```bash
-cd ~/CKA-PREP-iximiuz && git pull
+cd ~/CKA2026 && git pull
 cd iximiuz/tutorials/cka-prep
 labctl content push tutorial <tên> --dir . --file index.md --force
 ```

@@ -129,11 +129,11 @@ tasks:
       - init_cluster_ready
     timeout_seconds: 300
     run: |
-      rm -rf /root/CKA-PREP-iximiuz
-      git clone --depth 1 https://github.com/anhphan96/CKA-PREP-iximiuz.git /root/CKA-PREP-iximiuz
-      chmod +x /root/CKA-PREP-iximiuz/scripts/* /root/CKA-PREP-iximiuz/overlay/*/*.bash
-      /root/CKA-PREP-iximiuz/scripts/cka question 1 >/dev/null   # clones the upstream labs
-      ln -sf /root/CKA-PREP-iximiuz/scripts/cka /usr/local/bin/cka
+      rm -rf /root/CKA2026
+      git clone --depth 1 https://github.com/anhphan96/CKA2026.git /root/CKA2026
+      chmod +x /root/CKA2026/scripts/* /root/CKA2026/overlay/*/*.bash
+      /root/CKA2026/scripts/cka question 1 >/dev/null   # clones the upstream labs
+      ln -sf /root/CKA2026/scripts/cka /usr/local/bin/cka
       cka help >/dev/null
 
   init_helm:
@@ -703,7 +703,7 @@ tasks:
       cka next
 ---
 
-Bộ 17 bài thực hành CKA dựa trên repo [CameronMetcalfe22/CKA-PREP](https://github.com/CameronMetcalfe22/CKA-PREP) và playlist video đi kèm. Phần chấm điểm, dọn môi trường và điều chỉnh cho playground nằm ở [github.com/anhphan96/CKA-PREP-iximiuz](https://github.com/anhphan96/CKA-PREP-iximiuz).
+Bộ 17 bài thực hành CKA dựa trên repo [CameronMetcalfe22/CKA-PREP](https://github.com/CameronMetcalfe22/CKA-PREP) và playlist video đi kèm. Phần chấm điểm, dọn môi trường và điều chỉnh cho playground nằm ở [github.com/anhphan96/CKA2026](https://github.com/anhphan96/CKA2026).
 
 Trang này chỉ tóm tắt từng câu. Đề gốc đầy đủ được tải từ repo gốc lúc playground khởi động; xem bằng `cka question N`.
 
