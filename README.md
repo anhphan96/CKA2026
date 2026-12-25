@@ -11,7 +11,7 @@ Repo này **không chứa đề gốc**. Đề, lab setup và lời giải đư�
 | `scripts/cka` | lệnh điều khiển phiên làm bài |
 | `overlay/Question-N/validate.bash` | chấm điểm (repo gốc thiếu hoặc lỗi ở Q4, Q5, Q11, Q14) |
 | `overlay/Question-N/cleanup.bash` | dọn sạch mọi thứ câu đó tạo ra |
-| `overlay/Question-N/setup.bash` | thay setup gốc khi cần cho playground (Q3, Q5, Q10, Q11, Q13, Q14, Q17) |
+| `overlay/Question-N/setup.bash` | thay setup gốc khi cần cho playground (Q3, Q5, Q8, Q10, Q11, Q13, Q14, Q17) |
 | `overlay/Question-N/note.txt` | ghi chú khi đề gốc có lỗi đánh máy hoặc khác môi trường |
 | `tests/auto-solve.sh` | lời giải mẫu để tự kiểm tra bộ lab |
 | `iximiuz/` | tutorial cho [iximiuz Labs](https://labs.iximiuz.com) |
