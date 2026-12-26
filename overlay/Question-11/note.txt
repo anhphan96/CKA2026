@@ -1,4 +1,5 @@
-Only Calico supports NetworkPolicies, so Calico is the answer:
+Only Calico supports NetworkPolicies, so Calico is the answer. Use kubectl create, not kubectl apply:
+the installations CRD is too big for the last-applied annotation and apply rejects it.
   kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.2/manifests/tigera-operator.yaml
 The checker wants the tigera-operator installed and Available. The cluster keeps its own CNI during this
 lab, so creating a Calico Installation (custom-resources.yaml) is not needed; anything you create is

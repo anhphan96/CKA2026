@@ -1475,7 +1475,7 @@ Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh nà
 ```bash
 kubectl get ns tigera-operator
 kubectl -n tigera-operator get deploy tigera-operator    # READY 1/1
-kubectl get crd | grep -c tigera.io                    # Calico operator CRDs exist
+kubectl get crd installations.operator.tigera.io       # must exist: kubectl apply fails on this CRD (too long), use kubectl create -f
 ```
 ::
 
