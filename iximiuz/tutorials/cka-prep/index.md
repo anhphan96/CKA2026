@@ -840,6 +840,20 @@ Install Argo CD in a kubernetes cluster using helm while ensuring the CRDs are n
 
 Video: [https://youtu.be/8GzJ-x9ffE0](https://youtu.be/8GzJ-x9ffE0)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+helm repo list | grep argocd                         # repo argocd -> https://argoproj.github.io/argo-helm
+grep -c 'kind: CustomResourceDefinition' /root/argo-helm.yaml   # 0 = no CRDs rendered
+grep -m1 'helm.sh/chart: argo-cd-7.7.3' /root/argo-helm.yaml    # chart version 7.7.3
+grep -m1 'namespace: argocd' /root/argo-helm.yaml             # rendered for namespace argocd
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -888,6 +902,20 @@ Use a volume mounted at `/var/log` to make the log file `wordpress.log` availabl
 
 Video: [https://youtu.be/2diUcaV5TXw](https://youtu.be/2diUcaV5TXw)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl get deploy wordpress -o jsonpath='{.spec.template.spec.containers[*].name}'; echo   # wordpress sidecar
+kubectl get deploy wordpress -o yaml | grep -B2 -A3 'mountPath: /var/log'                     # both containers mount it
+kubectl rollout status deploy wordpress
+kubectl logs deploy/wordpress -c sidecar --tail=5          # the sidecar prints the wordpress.log lines
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -935,6 +963,20 @@ You must migrate the existing Ingress configuration to the new Kubernetes Gatewa
 Note: A GatewayClass named `nginx-class` is already installed in the cluster
 
 Video: [https://youtu.be/W-Rt_U8any4](https://youtu.be/W-Rt_U8any4)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl -n web-app get gateway,httproute
+kubectl -n web-app get gateway web-gateway -o yaml | grep -A12 'listeners:'   # HTTPS 443, hostname, certificateRefs web-tls
+kubectl -n web-app get httproute web-route -o yaml | grep -A12 'spec:'       # parentRefs web-gateway, hostname, backendRefs web-service:80
+kubectl -n web-app get ingress web -o yaml | grep -A10 'rules:'              # compare: same host, path and backend
+```
+::
 
 ::simple-task
 ---
@@ -990,6 +1032,20 @@ After making the changes scale the deployment back to 3 replicas
 
 Video: [https://youtu.be/Hkl9XgMKxic](https://youtu.be/Hkl9XgMKxic)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl get deploy wordpress                    # READY 3/3
+kubectl get deploy wordpress -o jsonpath='{range .spec.template.spec.initContainers[*]}{.name}: {.resources}{"\n"}{end}{range .spec.template.spec.containers[*]}{.name}: {.resources}{"\n"}{end}'
+kubectl get pods -l app=wordpress -o wide        # 3 Pods Running, none Pending
+kubectl describe node node-01 | grep -A8 'Allocated resources'
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1036,6 +1092,18 @@ Do not modify any existing Deployments or PersistentVolumeClaims
 
 Video: [https://youtu.be/WmbIrlbqjPw](https://youtu.be/WmbIrlbqjPw)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl get sc                                   # only local-storage shows (default)
+kubectl get sc local-storage -o jsonpath='{.provisioner} {.volumeBindingMode}'; echo   # rancher.io/local-path WaitForFirstConsumer
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1081,6 +1149,19 @@ The cluster already has at least one user defined Priority Class
 2. Patch the existing deployment `busybox-logger` in the `priority` namespace to use the newly created `high-priority` class
 
 Video: [https://youtu.be/wiL_M9qbPX4](https://youtu.be/wiL_M9qbPX4)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl get priorityclass                        # high-priority = highest user-defined value - 1
+kubectl -n priority get deploy busybox-logger -o jsonpath='{.spec.template.spec.priorityClassName}'; echo
+kubectl -n priority get pods -o custom-columns=NAME:.metadata.name,PRIORITY:.spec.priority,STATUS:.status.phase
+```
+::
 
 ::simple-task
 ---
@@ -1134,6 +1215,21 @@ This requires an ingress controller, to get this to work ensure your `/etc/hosts
 
 Video: [https://youtu.be/mtORnV8AlI4](https://youtu.be/mtORnV8AlI4)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl -n echo-sound get svc echo-service       # TYPE NodePort, PORT 8080:3xxxx
+kubectl -n echo-sound get ingress echo -o yaml | grep -A10 'rules:'   # host example.org, path /echo
+NODEIP=$(kubectl get node node-01 -o jsonpath='{.status.addresses[0].address}')
+NP=$(kubectl -n echo-sound get svc echo-service -o jsonpath='{.spec.ports[0].nodePort}')
+curl -s http://$NODEIP:$NP/echo | head -5        # the echo server answers
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1177,6 +1273,19 @@ Chạy `cka solution 7` trên `cplane-01` để xem lời giải (kèm ghi chú 
 You may use any output format that kubectl supports
 
 Video: [https://youtu.be/mKvkcjoYzOc](https://youtu.be/mKvkcjoYzOc)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+cat /root/resources.yaml                         # only cert-manager CRDs
+grep -c cert-manager /root/resources.yaml
+grep -iE 'organizations|countries' /root/subject.yaml   # the spec.subject fields are documented
+```
+::
 
 ::simple-task
 ---
@@ -1223,6 +1332,20 @@ Look at the Network Policy YAML files in `/root/network-policies`
 Decide which of the policies provides the functionality to allow interaction between the `frontend` and the `backend` deployments in the least permissive way and deploy that yaml
 
 Video: [https://youtu.be/EIjpWA0AGG4](https://youtu.be/EIjpWA0AGG4)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl -n backend get netpol
+kubectl -n backend describe netpol               # only the least permissive policy is applied
+BIP=$(kubectl -n backend get svc backend-service -o jsonpath='{.spec.clusterIP}')
+kubectl -n frontend exec deploy/frontend-deployment -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://$BIP   # 200
+```
+::
 
 ::simple-task
 ---
@@ -1271,6 +1394,18 @@ Create a new HorizontalPodAutoScaler(HPA) named `apache-server` in the `autoscal
 4. Set the downscale stabilization window to 30 seconds
 
 Video: [https://youtu.be/X0ISIy9Bd7U](https://youtu.be/X0ISIy9Bd7U)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl -n autoscale get hpa apache-server        # TARGETS cpu: x%/50%, MINPODS 1, MAXPODS 4
+kubectl -n autoscale get hpa apache-server -o yaml | grep -A4 -E 'scaleDown|scaleTargetRef'
+```
+::
 
 ::simple-task
 ---
@@ -1331,6 +1466,19 @@ Cluster vẫn giữ CNI hiện có (flannel) để các câu khác không bị �
 
 Video: [https://youtu.be/SV3V5VwR2sk](https://youtu.be/SV3V5VwR2sk)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl get ns tigera-operator
+kubectl -n tigera-operator get deploy tigera-operator    # READY 1/1
+kubectl get crd | grep -c tigera.io                    # Calico operator CRDs exist
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1384,6 +1532,20 @@ Apply the updated Deployment file to the cluster
 Ensure the MariaDB Deployment is running and Stable
 
 Video: [https://youtu.be/0h2Dik_OTvw](https://youtu.be/0h2Dik_OTvw)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl get pv                                    # still only mariadb-pv, STATUS Bound, CLAIM mariadb/mariadb
+kubectl -n mariadb get pvc mariadb                # Bound, 250Mi, RWO
+kubectl -n mariadb get deploy mariadb             # READY 1/1
+kubectl -n mariadb get pods
+```
+::
 
 ::simple-task
 ---
@@ -1446,6 +1608,20 @@ Làm bài trên máy `dev-machine` (`ssh dev-machine`); gói nằm ở `/root/cr
 
 Video: [https://youtu.be/u3kUI9lFPWE](https://youtu.be/u3kUI9lFPWE)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+# on the machine where you installed it
+dpkg -l | grep cri-dockerd
+systemctl is-enabled cri-docker.service; systemctl is-active cri-docker.service   # enabled / active
+sysctl net.bridge.bridge-nf-call-iptables net.ipv6.conf.all.forwarding net.ipv4.ip_forward net.netfilter.nf_conntrack_max
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1489,6 +1665,19 @@ Before the migration, the etcd was external and in HA, after migration the kube-
 Fix it
 
 Video: [https://youtu.be/p1vNc1GacpI](https://youtu.be/p1vNc1GacpI)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl get nodes                                 # the API server answers again
+kubectl -n kube-system get pod kube-apiserver-cplane-01    # Running
+grep etcd-servers /etc/kubernetes/manifests/kube-apiserver.yaml   # https://127.0.0.1:2379
+```
+::
 
 ::simple-task
 ---
@@ -1539,6 +1728,19 @@ Worker được dùng là `node-01` (đề gốc gọi là `node01`).
 
 Video: [https://youtu.be/-rs3AoAVyXE](https://youtu.be/-rs3AoAVyXE)
 
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl describe node node-01 | grep Taints      # PERMISSION=granted:NoSchedule
+kubectl get pods -o wide                          # your Pod is Running on node-01
+kubectl get pod <pod> -o jsonpath='{.spec.tolerations}'; echo
+```
+::
+
 ::simple-task
 ---
 :tasks: tasks
@@ -1584,6 +1786,21 @@ There is a deployment named `nodeport-deployment` in the `relative` namespace
 3. Configure the new Service to also expose the individual pods using NodePort
 
 Video: [https://youtu.be/t1FxX3PmYDQ](https://youtu.be/t1FxX3PmYDQ)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl -n relative get deploy nodeport-deployment -o jsonpath='{.spec.template.spec.containers[0].ports}'; echo   # containerPort 80, name http
+kubectl -n relative get svc nodeport-service      # NodePort 80:30080/TCP
+kubectl -n relative get endpointslice -l kubernetes.io/service-name=nodeport-service
+NODEIP=$(kubectl get node node-01 -o jsonpath='{.status.addresses[0].address}')
+curl -s -o /dev/null -w '%{http_code}\n' http://$NODEIP:30080   # 200
+```
+::
 
 ::simple-task
 ---
@@ -1637,6 +1854,20 @@ curl -vk --tlsv1.3 https://ckaquestion.k8s.local # should work
 ```
 
 Video: [https://youtu.be/-6QTAhprvTo](https://youtu.be/-6QTAhprvTo)
+
+::hint-box
+---
+:summary: Tự kiểm tra như khi đi thi (không có lệnh chấm)
+---
+Trong phòng thi không có `cka check`: tự xác nhận bằng các lệnh này trước khi chuyển câu.
+
+```bash
+kubectl -n nginx-static get cm nginx-config -o yaml | grep ssl_protocols   # only TLSv1.3
+grep ckaquestion.k8s.local /etc/hosts             # the ClusterIP of the Service
+curl -vk --tls-max 1.2 https://ckaquestion.k8s.local 2>&1 | tail -3   # must fail
+curl -vk --tlsv1.3 https://ckaquestion.k8s.local 2>&1 | grep -E 'SSL connection|HTTP/'   # TLSv1.3, 200
+```
+::
 
 ::simple-task
 ---
