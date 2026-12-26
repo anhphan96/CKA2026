@@ -41,12 +41,22 @@ run_setup() {                      # overlay setup.bash, else the upstream LabSe
     (cd /root && bash "$UPSTREAM_DIR/Question-$n/LabSetUp.bash")
   fi
 }
+busy() {                           # prints the question being set up, if a "cka goto" is running
+  local pid q
+  [[ -f "$STATE_DIR/busy" ]] || return 1
+  read -r pid q 2>/dev/null < "$STATE_DIR/busy" || return 1
+  kill -0 "$pid" 2>/dev/null || { rm -f "$STATE_DIR/busy"; return 1; }
+  echo "$q"
+}
 run_cleanup() { bash "$OVERLAY/Question-$1/cleanup.bash"; }
 
 CMD="${1:-help}"; shift || true
 case "$CMD" in
   goto)
-    need_n "${1:-}"; upstream
+    need_n "${1:-}"
+    # tell "cka check" / "cka status" that a question is being prepared
+    mkdir -p "$STATE_DIR"; echo "$$ $1" > "$STATE_DIR/busy"; trap 'rm -f "$STATE_DIR/busy"' EXIT
+    upstream
     CUR=$(cat "$STATE_DIR/current" 2>/dev/null || true)
     rm -f "$STATE_DIR/current"
     if [[ -n "$CUR" ]]; then
@@ -76,6 +86,11 @@ case "$CMD" in
   current) cat "$STATE_DIR/current" 2>/dev/null || echo "none" ;;
   check)
     need_n "${1:-}"
+    if busy_q=$(busy); then
+      echo "Question $busy_q is still being set up - wait until it is ready, then check again."
+      echo "  progress: tail -f $STATE_DIR/setup-$busy_q.log    (or: cka status)"
+      exit 2
+    fi
     CUR=$(cat "$STATE_DIR/current" 2>/dev/null || true)
     [[ -n "$CUR" && "$CUR" != "$1" ]] && echo "NOTE: the environment is set up for Question $CUR, not $1 (cka goto $1)"
     bash "$OVERLAY/Question-$1/validate.bash" 2>&1 | tee "$STATE_DIR/check-$1.log"
@@ -109,6 +124,7 @@ case "$CMD" in
     fi
     ;;
   status)
+    if busy_q=$(busy); then echo "Setting up Question $busy_q ... (log: $STATE_DIR/setup-$busy_q.log)"; fi
     echo "Current question: $(cat "$STATE_DIR/current" 2>/dev/null || echo none)"
     for n in $(seq 1 $LAST); do
       s="-"; [[ -f "$STATE_DIR/passed-$n" ]] && s="PASSED"
