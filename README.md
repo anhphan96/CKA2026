@@ -34,7 +34,7 @@ cka solution 1    # lời giải
 
 Ghi chú môi trường:
 
-- Q11 gỡ CNI flannel nếu cluster đang dùng flannel, và cài lại khi dọn. Với CNI khác, câu chỉ kiểm tra `tigera-operator`.
+- Q11 giữ nguyên CNI của cluster; chỉ chấm việc cài `tigera-operator` (Calico) từ manifest.
 - Q13 làm trên `dev-machine` nếu ssh được, không thì trên worker đầu tiên.
 - Q15 dùng worker đầu tiên (đề gốc gọi là `node01`).
 - Q5 cài `local-path-provisioner` nếu cluster chưa có, và trả lại như cũ khi dọn.
