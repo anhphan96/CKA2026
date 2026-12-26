@@ -174,21 +174,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 1 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "1" ]; then
-        echo "The environment is not on Question 1 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 1 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "1" ] && [ "$IN" = "NEXT" ]; then
         cka check 1 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 1 -lt 17 ]; then cka goto $((1 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q2:
     machine: cplane-01
@@ -206,21 +211,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 2 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "2" ]; then
-        echo "The environment is not on Question 2 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 2 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "2" ] && [ "$IN" = "NEXT" ]; then
         cka check 2 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 2 -lt 17 ]; then cka goto $((2 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q3:
     machine: cplane-01
@@ -238,21 +248,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 3 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "3" ]; then
-        echo "The environment is not on Question 3 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 3 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "3" ] && [ "$IN" = "NEXT" ]; then
         cka check 3 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 3 -lt 17 ]; then cka goto $((3 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q4:
     machine: cplane-01
@@ -270,21 +285,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 4 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "4" ]; then
-        echo "The environment is not on Question 4 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 4 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "4" ] && [ "$IN" = "NEXT" ]; then
         cka check 4 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 4 -lt 17 ]; then cka goto $((4 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q5:
     machine: cplane-01
@@ -302,21 +322,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 5 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "5" ]; then
-        echo "The environment is not on Question 5 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 5 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "5" ] && [ "$IN" = "NEXT" ]; then
         cka check 5 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 5 -lt 17 ]; then cka goto $((5 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q6:
     machine: cplane-01
@@ -334,21 +359,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 6 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "6" ]; then
-        echo "The environment is not on Question 6 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 6 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "6" ] && [ "$IN" = "NEXT" ]; then
         cka check 6 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 6 -lt 17 ]; then cka goto $((6 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q7:
     machine: cplane-01
@@ -366,21 +396,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 7 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "7" ]; then
-        echo "The environment is not on Question 7 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 7 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "7" ] && [ "$IN" = "NEXT" ]; then
         cka check 7 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 7 -lt 17 ]; then cka goto $((7 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q8:
     machine: cplane-01
@@ -398,21 +433,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 8 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "8" ]; then
-        echo "The environment is not on Question 8 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 8 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "8" ] && [ "$IN" = "NEXT" ]; then
         cka check 8 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 8 -lt 17 ]; then cka goto $((8 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q9:
     machine: cplane-01
@@ -430,21 +470,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 9 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "9" ]; then
-        echo "The environment is not on Question 9 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 9 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "9" ] && [ "$IN" = "NEXT" ]; then
         cka check 9 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 9 -lt 17 ]; then cka goto $((9 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q10:
     machine: cplane-01
@@ -462,21 +507,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 10 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "10" ]; then
-        echo "The environment is not on Question 10 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 10 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "10" ] && [ "$IN" = "NEXT" ]; then
         cka check 10 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 10 -lt 17 ]; then cka goto $((10 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q11:
     machine: cplane-01
@@ -494,21 +544,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 11 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "11" ]; then
-        echo "The environment is not on Question 11 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 11 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "11" ] && [ "$IN" = "NEXT" ]; then
         cka check 11 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 11 -lt 17 ]; then cka goto $((11 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q12:
     machine: cplane-01
@@ -526,21 +581,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 12 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "12" ]; then
-        echo "The environment is not on Question 12 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 12 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "12" ] && [ "$IN" = "NEXT" ]; then
         cka check 12 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 12 -lt 17 ]; then cka goto $((12 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q13:
     machine: cplane-01
@@ -558,21 +618,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 13 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "13" ]; then
-        echo "The environment is not on Question 13 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 13 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "13" ] && [ "$IN" = "NEXT" ]; then
         cka check 13 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 13 -lt 17 ]; then cka goto $((13 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q14:
     machine: cplane-01
@@ -590,21 +655,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 14 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "14" ]; then
-        echo "The environment is not on Question 14 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 14 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "14" ] && [ "$IN" = "NEXT" ]; then
         cka check 14 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 14 -lt 17 ]; then cka goto $((14 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q15:
     machine: cplane-01
@@ -622,21 +692,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 15 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "15" ]; then
-        echo "The environment is not on Question 15 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 15 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "15" ] && [ "$IN" = "NEXT" ]; then
         cka check 15 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 15 -lt 17 ]; then cka goto $((15 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q16:
     machine: cplane-01
@@ -654,21 +729,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 16 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "16" ]; then
-        echo "The environment is not on Question 16 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 16 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "16" ] && [ "$IN" = "NEXT" ]; then
         cka check 16 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 16 -lt 17 ]; then cka goto $((16 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 
   verify_q17:
     machine: cplane-01
@@ -686,21 +766,26 @@ tasks:
     timeout_seconds: 1500
     run: |
       export HOME=/root KUBECONFIG=/root/.kube/config
-      # the examiner runs this task before anything is typed: wait for NEXT or SKIP
+      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
+      case "$CUR" in ''|*[!0-9]*) CUR=0 ;; esac
+      # the examiner runs this task again and again until it succeeds
       IN=$(echo "x(.input)" | tr -d ' ' | tr a-z A-Z)
       case "$IN" in
         NEXT|SKIP) ;;
-        *) echo "Waiting for NEXT or SKIP"; exit 1 ;;
+        *)
+          # a later question was started (SKIP/NEXT further down the page): this one counts as skipped
+          if [ "$CUR" -gt 17 ]; then echo "Skipped: the session is on Question $CUR"; exit 0; fi
+          echo "Waiting for NEXT or SKIP"; exit 1 ;;
       esac
-      CUR=$(cat /root/.cka-prep/current 2>/dev/null || true)
-      if [ "$CUR" != "17" ]; then
-        echo "The environment is not on Question 17 (current: ${CUR:-none}) - nothing to do."
+      if [ "$CUR" -gt 17 ]; then
+        echo "The session is already on Question $CUR - nothing to do."
         exit 0
       fi
-      if [ "$IN" = "NEXT" ]; then
+      if [ "$CUR" = "17" ] && [ "$IN" = "NEXT" ]; then
         cka check 17 >/dev/null 2>&1 || true
       fi
-      cka next
+      # clean the question that is set up now (this one or an earlier one) and set up the next one
+      if [ 17 -lt 17 ]; then cka goto $((17 + 1)); elif [ "$CUR" -gt 0 ]; then cka cleanup "$CUR"; fi
 ---
 
 Bộ 17 bài thực hành CKA. Đề, lab setup và video thuộc về [CameronMetcalfe22/CKA-PREP](https://github.com/CameronMetcalfe22/CKA-PREP), dùng với sự đồng ý của tác giả. Phần chấm điểm, dọn môi trường và điều chỉnh cho playground nằm ở [github.com/anhphan96/CKA2026](https://github.com/anhphan96/CKA2026).
