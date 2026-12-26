@@ -102,6 +102,10 @@ tasks:
       mkdir -p /root/.ssh && chmod 700 /root/.ssh
       curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://cplane-01:8765/key.pub >> /root/.ssh/authorized_keys
       chmod 600 /root/.ssh/authorized_keys
+      # cka only runs on cplane-01: tell that instead of "command not found"
+      echo '#!/bin/sh' > /usr/local/bin/cka
+      echo 'echo "cka runs on cplane-01: open the cplane-01 tab (or exit this ssh session) and run: cka $*"; exit 1' >> /usr/local/bin/cka
+      chmod 755 /usr/local/bin/cka
 
   init_cluster_ready:
     init: true
